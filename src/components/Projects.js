@@ -4,16 +4,16 @@ const Projects = () => {
   const projects = [
     {
       title: "AGNIYA",
-      role: "GPU-Accelerated Encrypted Database",
-      date: "Aug 2025 - May 2026",
+      role: "Analytics on Encrypted Data",
+      date: "Aug 2025 - Nov 2026",
       github: "https://github.com/devanshkadu2005/agniya.git",
       description: (
         <>
-          <p>Architected a Paillier-2048 homomorphic encryption database achieving <strong>6.7M cached ops/sec</strong>.</p>
-          <p>Engineered CUDA GPU pipelines, Numba JIT compilation, and AVX2 SIMD vectorization to deliver a massive <strong>10-50x speedup</strong> over standard operations. Designed multi-level RAM/disk caching and Path ORAM access-pattern hiding to improve hot-data query latency by up to 251x while preserving semantic security.</p>
+          <p>Co-developed a Python library, Flask API and Next.js dashboard that run <strong>SUM, AVG, COUNT, MEDIAN and GROUP BY queries on Paillier-2048 encrypted data</strong>. By default the keys stay in the browser, which checks every answer the server returns.</p>
+          <p>On a 4-core laptop, the library encrypts 1,000,000 values in about 6 seconds and sums them in about 123 ms, with exact results. Range filters use order-preserving tags, which reveal the order of the values.</p>
         </>
       ),
-      tech: ["Python", "CUDA", "Numba", "Next.js", "React"]
+      tech: ["Python", "Paillier", "Flask", "Next.js", "TypeScript"]
     },
     {
       title: "AWS Cedar - IAM Policy Engine",

@@ -23,7 +23,6 @@ const Skills = () => {
           <div className="skill-col">
             <h4>Systems & Security</h4>
             <ul>
-              <li>CUDA / GPU Computing</li>
               <li>Homomorphic Encryption</li>
               <li>Paillier Cryptosystem</li>
               <li>Operating Systems</li>
