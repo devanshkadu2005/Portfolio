@@ -3,8 +3,10 @@ import { external, prefersReduced } from '../lib/env';
 import useMedia from '../lib/useMedia';
 import Stage from './Stage';
 import useAgniya from './demos/agniya';
-import useCedar from './demos/cedar';
-import useWidviz from './demos/widviz';
+import useAvanguard from './demos/avanguard';
+import useLostFound from './demos/lostfound';
+import useCadence from './demos/cadence';
+import useEmotion from './demos/emotion';
 
 const PROJECTS = [
   {
@@ -23,44 +25,89 @@ const PROJECTS = [
     tech: ['Python', 'Paillier', 'Flask', 'Next.js', 'TypeScript'],
   },
   {
-    id: 'cedar',
-    question: 'Ten access rules. Which ones decide?',
-    title: 'AWS Cedar',
-    role: 'Access Policy Analyzer: Design, Testing and Documentation',
-    date: 'Dec 2025 – Mar 2026',
-    github: 'https://github.com/devanshkadu2005/cedar.git',
+    id: 'avanguard',
+    question: 'What should a chatbot never get to read?',
+    title: 'Avanguard',
+    role: 'Chatbot That Checks Both Sides',
+    date: 'May 2026 – Dec 2026',
+    github: 'https://github.com/devanshkadu2005/Avanguard',
     description: (
       <>
-        <p>A Rust command-line tool made by a team of three. It tests every combination of a set of access rules and scores how often each rule changes the decision (the Banzhaf index).</p>
-        <p>It gets through <strong>1,024 combinations in under half a second</strong>, using about 14 MB of memory. I worked on design, testing and documentation.</p>
+        <p>Checks every message before the AI sees it, and every reply before the user does. It removes emails, phone numbers and card numbers, and blocks attempts to override the AI. <strong>If a check can’t run, the message is blocked.</strong></p>
+        <p>A second AI judges what the fixed patterns miss. When it catches a new attack, the pattern waits for an admin to approve it. A dashboard shows admins each check on each message.</p>
       </>
     ),
-    tech: ['Rust', 'AWS Cedar', 'serde_json', 'clap'],
+    tech: ['Python', 'FastAPI', 'React', 'PostgreSQL', 'Llama 3.1'],
   },
   {
-    id: 'widviz',
-    question: 'What if a long lecture came down to its key moments?',
-    title: 'WidViz',
-    role: 'YouTube Video Summarizer: Frontend and UI',
-    date: 'Dec 2024 – Mar 2025',
-    github: 'https://github.com/Sub-Group-11/widviz.git',
+    id: 'lostfound',
+    question: 'Is this the bottle you lost?',
+    title: 'Campus Lost & Found',
+    role: 'Matching Lost Items With Found Ones',
+    date: 'May 2026 – Dec 2026',
+    github: 'https://github.com/devanshkadu2005/Lost_And_Found',
     description: (
       <>
-        <p>A desktop app made by a team of three. It summarizes YouTube videos and writes quizzes, with AI models running on the user’s own computer.</p>
-        <p>I built the frontend, where students also keep notes and track daily goals.</p>
+        <p>Students report what they lost or found, and the site tells both people about likely matches. The owner claims an item with proof in a private chat, and the finder or an admin approves it.</p>
+        <p>All <strong>12 database tables are locked with Row Level Security</strong>, so the public key in the browser can’t change them. Forms are checked again on the server.</p>
       </>
     ),
-    tech: ['Electron', 'JavaScript', 'HTML', 'CSS'],
+    tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Supabase'],
+  },
+  {
+    id: 'cadence',
+    question: 'Which muscles did you skip?',
+    title: 'Cadence',
+    role: 'Offline Tracker for Android',
+    date: 'Aug 2026 – Dec 2026',
+    github: 'https://github.com/devanshkadu2005/Cadence',
+    description: (
+      <>
+        <p>Tracks meals, supplements, gym sets and spending in one app. It works <strong>offline with no account</strong>, and the screens update by themselves as you log.</p>
+        <p>Signing in with Google adds a nightly backup to the user’s own Drive, so there is no server to run. A restore happens all at once or not at all.</p>
+      </>
+    ),
+    tech: ['Kotlin', 'Jetpack Compose', 'Room', 'WorkManager'],
+  },
+  {
+    id: 'emotion',
+    question: 'Which word gave the feeling away?',
+    title: 'Emotion Analyzer',
+    role: 'Explains Its Own Answers',
+    date: 'Apr 2026 – Dec 2026',
+    github: 'https://github.com/devanshkadu2005/Sentiment',
+    description: (
+      <>
+        <p>Labels text with one of six emotions and shows which words led to the answer. I trained five models on 54,263 Reddit comments, and the app mixes the best three.</p>
+        <p>The mix gets <strong>65.1% right on 5,427 comments it had never seen</strong>. Always guessing the most common emotion gets 37.9%. It counts words, so “I am not angry” still fools it.</p>
+      </>
+    ),
+    tech: ['Python', 'scikit-learn', 'XGBoost', 'FastAPI', 'LIME'],
+  },
+];
+
+const TEAM = [
+  {
+    title: 'AWS Cedar Policy Analyzer',
+    date: 'Dec 2025 – Mar 2026',
+    text: 'A Rust command-line tool that tests every combination of a set of access rules and shows which ones decide. I worked on design, testing and documentation, in a team of three.',
+    github: 'https://github.com/devanshkadu2005/cedar',
+  },
+  {
+    title: 'WidViz',
+    date: 'Dec 2024 – Mar 2025',
+    text: 'A desktop app that summarizes YouTube videos and writes quizzes, with AI models running on the user’s own computer. I built the frontend, in a team of three.',
+    github: 'https://github.com/Sub-Group-11/widviz',
   },
 ];
 
 const Projects = () => {
-  const demos = { agniya: useAgniya(), cedar: useCedar(), widviz: useWidviz() };
+  const demos = { agniya: useAgniya(), avanguard: useAvanguard(), lostfound: useLostFound(), cadence: useCadence(), emotion: useEmotion() };
   const wide = useMedia('(min-width: 940px) and (min-height: 520px)');
   const [active, setActive] = useState('agniya');
   const articles = useRef({});
   const intros = useRef({});
-  intros.current = { agniya: demos.agniya.intro, cedar: demos.cedar.intro, widviz: demos.widviz.intro };
+  intros.current = Object.fromEntries(Object.entries(demos).map(([id, d]) => [id, d.intro]));
 
   // Whichever project crosses the middle of the window takes the stage.
   useEffect(() => {
@@ -102,6 +149,16 @@ const Projects = () => {
             ))}
           </div>
           {wide && <div><Stage demos={demos} id={active} /></div>}
+        </div>
+        <div className="wrap team">
+          <h3>Team projects</h3>
+          {TEAM.map(({ title, date, text, github }) => (
+            <article key={title}>
+              <h4><a href={github} {...external}>{title}</a></h4>
+              <p className="soft">{date}</p>
+              <p>{text}</p>
+            </article>
+          ))}
         </div>
       </div>
     </section>

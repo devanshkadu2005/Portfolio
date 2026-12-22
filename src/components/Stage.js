@@ -3,6 +3,8 @@ import { prefersReduced } from '../lib/env';
 
 const KEYS = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10, Home: -100, End: 100 };
 
+const movable = (demo) => demo.handles?.[0]?.value !== undefined;
+
 // The 3D object with its controls directly underneath. On wide screens one stage is
 // shared by every project; on narrow ones each project gets its own.
 const Stage = ({ demos, id }) => {
@@ -37,15 +39,16 @@ const Stage = ({ demos, id }) => {
           }),
           onGrab: (box, e) => {
             const d = now.current;
-            if (box < 0 || !d.handles || d.handles[0].sealed) return false;
+            if (box < 0 || !movable(d)) return false;
             grab(Math.floor(box / 256), e);
             return true;
           },
           onHover: (box, e) => {
             const d = now.current;
-            const info = d.describe?.(box);
-            el.style.cursor = box < 0 ? '' : info ? 'crosshair' : d.handles && !d.handles[0].sealed ? 'ns-resize' : '';
-            stage.current?.mark(info ? box : -1);
+            const what = stage.current?.info(box);
+            const info = what === undefined ? null : d.describe?.(what);
+            el.style.cursor = box < 0 ? '' : info ? 'crosshair' : movable(d) ? 'ns-resize' : '';
+            stage.current?.mark(info ? what : undefined);
             if (!info) { setTip(null); return; }
             const r = el.getBoundingClientRect();
             setTip({ ...info, x: Math.min(r.width - 125, Math.max(125, e.clientX - r.left)), y: e.clientY - r.top });
@@ -79,14 +82,14 @@ const Stage = ({ demos, id }) => {
     <div className={`stage${flat ? ' flat' : ''}`}>
       <div className="stage-view">
         <canvas ref={canvas} aria-hidden="true" />
-        {demo.handles?.map(({ value, sealed }, i) => (
-          <div key={i} className={`knob${sealed ? ' sealed' : ''}`} ref={(el) => { knobs.current[i] = el; }}
-            {...(sealed ? {} : {
+        {demo.handles?.map(({ value, label, kind = 'tag' }, i) => ( // a number to drag, or a label that only follows
+          <div key={i} className={`knob${label ? ` ${kind}` : ''}`} ref={(el) => { knobs.current[i] = el; }}
+            {...(label ? {} : {
               role: 'slider', tabIndex: 0, 'aria-label': `Number ${i + 1}`, 'aria-orientation': 'vertical',
               'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': value,
               onPointerDown: (e) => grab(i, e), onPointerMove: drag, onKeyDown: onKey(i, value),
             })}>
-            {sealed ? `${sealed}…` : (
+            {label ?? (
               <>
                 {value}
                 <svg viewBox="0 0 10 16" aria-hidden="true"><path d="M1.5 5.5 5 2l3.5 3.5M1.5 10.5 5 14l3.5-3.5" /></svg>

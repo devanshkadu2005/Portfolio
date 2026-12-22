@@ -9,7 +9,9 @@ const F = 10; // floats per box: position, rotation, scale, colour index
 const CREAM = 0;
 const BLUE = 1;
 const DIM = 2;
-const PALETTE = ['#efe4d2', '#7ea2ff', '#4a443c'].map((c) => new Color(c));
+const STONE = 3;
+const HALF = 4; // between STONE and BLUE, for muscles trained a little
+const PALETTE = ['#efe4d2', '#7ea2ff', '#4a443c', '#91877a', '#8390bd'].map((c) => new Color(c));
 const PER = COUNT / 4; // AGNIYA: boxes per number
 const TALL = 3; // height of a column holding 100
 const FLOOR = -1.75;
@@ -43,55 +45,158 @@ function columns(a, { values }) {
   return { w: 6, h: 4.5, front: true, labels: values.map((v, c) => [colX(c), FLOOR + (Math.max(1, v) / 100) * TALL, 0]) };
 }
 
-// Cedar: box i is combination i. Each extra rule doubles the block along one axis.
-const AXIS = [[0, 3, 6, 9], [1, 4, 7], [2, 5, 8]];
-function lattice(a, { decisions }) {
-  const total = decisions.length;
-  const n = Math.log2(total);
-  const pitch = 0.36;
-  const size = AXIS.map((bits) => 2 ** bits.filter((b) => b < n).length);
+// Avanguard: the message as the AI gets it. One bar per word, blue slabs where a detail was sealed.
+// A blocked message falls to the floor instead.
+function message(a, { tokens, blocked }) {
+  const LINE = 24;
+  const cells = []; // one per character: [line, column, token]
+  const ends = [];
+  let line = 0;
+  let col = 0;
+  tokens.forEach((t, k) => {
+    const len = t.sealed ? 7 : Math.min(LINE, t.text.length);
+    if (col && col + len > LINE) { line += 1; col = 0; }
+    for (let c = 0; c < len && cells.length < COUNT; c++) cells.push([line, col + c, k]);
+    col += len;
+    ends[line] = col;
+    col += 1;
+  });
+  const lines = Math.max(1, ends.length);
+  const layers = Math.max(1, Math.min(5, Math.floor(COUNT / Math.max(1, cells.length))));
+  const step = 0.24;
   for (let i = 0; i < COUNT; i++) {
-    const m = i % total; // hidden boxes wait inside the one they split from
-    const p = AXIS.map((bits, axis) => {
-      let at = 0;
-      bits.forEach((b, k) => { if (b < n && m & (1 << b)) at += 1 << k; });
-      return (at - (size[axis] - 1) / 2) * pitch;
-    });
-    const s = i < total ? 0.265 : 0;
-    set(a, i, p[0], p[1], p[2], 0, 0, 0, s, s, s, decisions[m] ? BLUE : DIM);
-  }
-  const w = Math.hypot(size[0], size[2]) * pitch;
-  return { w: Math.max(2, w * 1.12), h: Math.max(1.6, size[1] * pitch * 1.3 + size[0] * pitch * 0.22) };
-}
-
-// WidViz: a long reel of frames that folds down to a 4 x 4 storyboard.
-const PAGE = [[0, 0.2, 0.92, 0.07], [-0.27, -0.09, 0.38, 0.34], [0.22, 0.02, 0.46, 0.05], [0.22, -0.1, 0.46, 0.05], [0.14, -0.22, 0.3, 0.05]]; // x, y, width, height
-function reel(a, { t, kept }) {
-  const e = t * t * (3 - 2 * t);
-  for (let i = 0; i < COUNT; i++) {
-    const th = (i / 128) * Math.PI * 2;
-    const x = Math.cos(th) * 3;
-    const z = Math.sin(th) * 3;
-    const y = (i / 128 - 4) * 0.36;
-    if (i % 64 === 0) {
-      const k = i / 64;
-      const mix = (from, to) => from + (to - from) * e;
-      set(a, i, mix(x, ((k % 4) - 1.5) * 1.3), mix(y, (1.5 - Math.floor(k / 4)) * 0.8), mix(z, 0), 0, mix(Math.PI / 2 - th, k % 2 ? -Math.PI : 0), 0, mix(0.13, 1.16), mix(0.24, 0.66), 0.03, BLUE);
-    } else if (i % 64 <= PAGE.length) { // a few frames become the heading, picture and lines on each page
-      const k = Math.floor(i / 64);
-      const [px, py, pw, ph] = PAGE[(i % 64) - 1];
-      const mix = (from, to) => from + (to - from) * e;
-      set(a, i, mix(x, ((k % 4) - 1.5) * 1.3 + px * (k % 3 === 1 ? -1 : 1)), mix(y, (1.5 - Math.floor(k / 4)) * 0.8 + py), mix(z, 0.03), 0, mix(Math.PI / 2 - th, 0), 0, mix(0.13, pw), mix(0.24, ph), 0.03, t > 0.5 ? DIM : CREAM);
+    const cell = cells[i % Math.max(1, cells.length)];
+    const layer = Math.floor(i / Math.max(1, cells.length));
+    if (!cell || layer >= layers) { set(a, i, 0, blocked ? FLOOR : 0, 0, 0, 0, 0, 0, 0, 0, DIM); continue; }
+    const [l, c, k] = cell;
+    const sealedWord = Boolean(tokens[k].sealed);
+    if (blocked) {
+      const s = 0.12 + noise(i, 1) * 0.12;
+      const reach = 2.7 * Math.sqrt(noise(i, 2));
+      const th = noise(i, 3) * Math.PI * 2;
+      set(a, i, Math.cos(th) * reach, -1.25 + noise(i, 4) * Math.max(0.1, 0.9 - reach * 0.3), Math.sin(th) * reach * 0.6, noise(i, 5) * 6, noise(i, 6) * 6, noise(i, 7) * 6, s, s, s, noise(i, 8) > 0.86 ? CREAM : DIM);
     } else {
-      const s = 16 + noise(i, 1) * (COUNT - 16) < kept ? 1 : 0;
-      set(a, i, x, y, z, 0, Math.PI / 2 - th, 0, 0.13 * s, 0.24 * s, 0.03 * s, noise(i, 2) > 0.35 ? CREAM : DIM);
+      const deep = sealedWord ? 0.085 : 0.045;
+      const z = (layer - (layers - 1) / 2) * deep;
+      set(a, i, (c - (Math.max(...ends) - 1) / 2) * step, ((lines - 1) / 2 - l) * 0.6, z, 0, 0, 0, step * (sealedWord ? 1.01 : 0.92), sealedWord ? 0.46 : 0.26, deep, sealedWord ? BLUE : CREAM);
     }
   }
-  return { w: 7.4 - e * 1.6, h: 4.3 - e * 0.5, front: t > 0.3 };
+  const wide = Math.max(...ends);
+  const labels = blocked ? [] : tokens.flatMap((t, k) => {
+    const own = t.sealed ? cells.filter((cell) => cell[2] === k) : [];
+    return own.length ? [[((own[0][1] + own[own.length - 1][1]) / 2 - (wide - 1) / 2) * step, ((lines - 1) / 2 - own[0][0]) * 0.6, 0.24]] : [];
+  });
+  return { w: 6.4, h: Math.max(3, lines * 0.6 + 1), front: true, labels, lit: HALF, info: (i) => (Math.floor(i / Math.max(1, cells.length)) < layers ? cells[i % cells.length]?.[2] : undefined) };
+}
+
+// Lost & Found: two bottles, half the boxes each. A match slots them into one another, ring by ring.
+const girth = (y) => { // radius of the bottle from bottom (0) to top (1)
+  if (y < 0.62) return 0.62;
+  if (y < 0.76) return 0.62 - 0.36 * Math.sin(((y - 0.62) / 0.14) * (Math.PI / 2));
+  return y < 0.84 ? 0.26 : 0.32;
+};
+function bottles(a, { matched, near }) {
+  const RINGS = 32;
+  const ROUND = 16;
+  const H = 3.1;
+  const apart = matched ? 0 : 1.75 - near * 0.7;
+  for (let i = 0; i < COUNT; i++) {
+    const other = i >= COUNT / 2;
+    const ring = Math.floor((i % (COUNT / 2)) / ROUND);
+    const y = matched ? (ring * 2 + (other ? 1 : 0) + 0.5) / (RINGS * 2) : (ring + 0.5) / RINGS;
+    const th = (((i % ROUND) + (matched && other ? 0.5 : 0)) / ROUND) * Math.PI * 2;
+    const rad = girth(y);
+    const tall = H / RINGS / (matched ? 2 : 1);
+    set(a, i, (other ? apart : -apart) + Math.cos(th) * rad, (y - 0.5) * H, Math.sin(th) * rad, 0, -th, 0, 0.1, tall * 0.8, ((Math.PI * 2 * rad) / ROUND) * 0.9, other ? BLUE : CREAM);
+  }
+  const top = H / 2 + 0.12;
+  return { w: matched ? 4.2 : 5.4, h: 4.3, front: true, labels: matched ? [[0, top, 0]] : [[-apart, top, 0], [apart, top, 0]] };
+}
+
+// Cadence: a figure 34 units tall, cut into boxes. Only its surface is kept, and every box knows its muscle.
+const between = (p, a, b, ra, rb) => { // inside a limb that tapers from a to b
+  const d = b.map((v, k) => v - a[k]);
+  const t = Math.min(1, Math.max(0, d.reduce((n, v, k) => n + v * (p[k] - a[k]), 0) / d.reduce((n, v) => n + v * v, 0)));
+  return Math.hypot(...p.map((v, k) => v - a[k] - d[k] * t)) <= ra + (rb - ra) * t;
+};
+const WAIST = [[14, 3.3, 2], [16, 3.9, 2.4], [19.5, 3.1, 1.9], [23.5, 4.5, 2.5], [26, 4.4, 2.2], [27.4, 2.6, 1.5]]; // height, half width, half depth
+function muscleAt(x, y, z) { // undefined = empty space, '' = body without a named muscle
+  const p = [Math.abs(x), y, z];
+  const front = z > 0;
+  if (Math.hypot(p[0] / 2.25, (y - 31.3) / 2.75, z / 2.4) <= 1) return '';
+  if (Math.hypot(p[0] - 5.5, y - 25.2, z) <= 1.95) return z > 0.5 ? 'FRONT_DELTS' : z < -0.5 ? 'REAR_DELTS' : 'SIDE_DELTS';
+  if (between(p, [6.3, 24.4, 0], [8, 20, 0], 1.5, 1.3)) return front ? 'BICEPS' : 'TRICEPS';
+  if (between(p, [8, 20, 0], [9.5, 15.6, 0.6], 1.4, 0.8)) return 'FOREARMS';
+  if (between(p, [9.7, 15, 0.7], [10, 13.7, 0.8], 0.95, 0.8)) return '';
+  const k = WAIST.findIndex(([h], j) => j < WAIST.length - 1 && y >= h && y <= WAIST[j + 1][0]);
+  if (k >= 0) {
+    const [h0, w0, d0] = WAIST[k];
+    const [h1, w1, d1] = WAIST[k + 1];
+    const t = (y - h0) / (h1 - h0);
+    if (Math.hypot(p[0] / (w0 + (w1 - w0) * t), z / (d0 + (d1 - d0) * t)) <= 1) {
+      if (front) return y >= 22.3 ? 'CHEST' : y >= 16.5 && p[0] <= 2.6 ? 'ABS' : '';
+      if (y < 17) return 'GLUTES';
+      if (y < 19.5) return 'LOWER_BACK';
+      return y >= 25 || (p[0] <= 1.2 && y >= 22.5) ? 'TRAPS' : 'LATS';
+    }
+  }
+  if (between(p, [0, 26.5, 0], [0, 29, 0], 1.7, 1.3)) return front ? '' : 'TRAPS';
+  if (!front && Math.hypot(p[0] - 1.9, y - 15.2, z + 0.9) <= 2) return 'GLUTES';
+  if (between(p, [2.05, 15.5, 0], [2.4, 9, 0], 2.1, 1.45)) return front ? 'QUADS' : 'HAMSTRINGS';
+  if (between(p, [2.4, 9, 0], [2.5, 6.8, -0.2], 1.4, 1.5) || between(p, [2.5, 6.8, -0.2], [2.6, 1.6, 0], 1.5, 0.85)) return front || y < 4 ? '' : 'CALVES';
+  if (p[0] >= 1.7 && p[0] <= 3.5 && y <= 1.6 && z >= -1.3 && z <= 2.6) return '';
+  return undefined;
+}
+const CUT = 0.78; // size of one box; much smaller and the figure needs more than COUNT
+let figure;
+function buildFigure() {
+  const spots = [];
+  const inside = (x, y, z) => muscleAt(x, y, z) !== undefined;
+  for (let y = CUT / 2; y < 34; y += CUT) {
+    for (let x = CUT * -15.5; x < 12; x += CUT) {
+      for (let z = CUT * -4; z < 3.2; z += CUT) {
+        const m = muscleAt(x, y, z);
+        if (m === undefined) continue;
+        if ([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].every(([i, j, k]) => inside(x + i * CUT, y + j * CUT, z + k * CUT))) continue;
+        spots.push([x, y - 17, z, m]);
+      }
+    }
+  }
+  return spots;
+}
+function body(a, { load }) {
+  figure ??= buildFigure();
+  const peak = Math.max(1, ...Object.values(load));
+  const pitch = 0.118;
+  for (let i = 0; i < COUNT; i++) {
+    const spot = figure[i];
+    if (!spot) { set(a, i, 0, 0, 0, 0, 0, 0, 0, 0, 0, STONE); continue; }
+    const [x, y, z, m] = spot;
+    const share = (load[m] ?? 0) / peak;
+    const s = pitch * CUT * (share ? 1 : 0.88);
+    set(a, i, x * pitch, y * pitch, z * pitch, 0, 0, 0, s, s, s, share > 0.5 ? BLUE : share ? HALF : STONE);
+  }
+  return { w: 2.9, h: 4.35, info: (i) => figure[i]?.[3] || undefined };
+}
+
+// Emotion Analyzer: one bar per emotion, as tall as the models are sure.
+function bars(a, { values, top }) {
+  const N = values.length;
+  const EACH = 160;
+  const x = (c) => (c - (N - 1) / 2) * 1.02;
+  const tall = (v) => 0.06 + (v / 100) * 3.1;
+  for (let i = 0; i < COUNT; i++) {
+    const c = Math.floor(i / EACH);
+    const k = i % EACH;
+    if (c >= N) { set(a, i, 0, FLOOR, 0, 0, 0, 0, 0, 0, 0, DIM); continue; }
+    const layer = tall(values[c]) / 10;
+    set(a, i, x(c) + ((k % 4) - 1.5) * 0.185, FLOOR + (Math.floor(k / 16) + 0.5) * layer, (Math.floor((k % 16) / 4) - 1.5) * 0.185, 0, 0, 0, 0.165, layer * 0.86, 0.165, c === top ? BLUE : CREAM);
+  }
+  return { w: 6.5, h: 4.5, front: true, labels: values.map((v, c) => [x(c), FLOOR + tall(v) + 0.2, 0]) };
 }
 
 const NEAR = [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6]];
-const SHAPES = { sealed, columns, lattice, reel };
+const SHAPES = { sealed, columns, message, bottles, body, bars };
 
 export function createStage(canvas, { reduced, onLabels, onHover, onGrab }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -121,8 +226,8 @@ export function createStage(canvas, { reduced, onLabels, onHover, onGrab }) {
   let goal = sealed(target);
   const view = { w: goal.w, h: goal.h };
   const labels = goal.labels.map((p) => [...p]);
-  let marked = -1;
-  let markedColour = DIM;
+  let marked; // what is lit up: a word, a muscle
+  let unlit = [];
   let settling = true;
 
   const write = (dt) => {
@@ -252,7 +357,8 @@ export function createStage(canvas, { reduced, onLabels, onHover, onGrab }) {
     aim();
     renderer.render(scene, camera);
     if (goal.labels && onLabels) {
-      onLabels(labels.map((p) => {
+      onLabels(goal.labels.map((_, i) => {
+        const p = labels[i];
         spot.set(...p).applyMatrix4(pivot.matrixWorld).project(camera);
         return [((spot.x + 1) / 2) * canvas.clientWidth, ((1 - spot.y) / 2) * canvas.clientHeight];
       }));
@@ -272,13 +378,25 @@ export function createStage(canvas, { reduced, onLabels, onHover, onGrab }) {
   io.observe(canvas);
 
   return {
-    show(shape, params) { goal = SHAPES[shape](target, params); marked = -1; settling = true; wake(); },
-    // light up one box, or none with -1
-    mark(i) {
-      if (i === marked) return;
-      if (marked >= 0) target[marked * F + 9] = markedColour;
-      marked = i;
-      if (i >= 0) { markedColour = target[i * F + 9]; target[i * F + 9] = CREAM; }
+    show(shape, params) {
+      goal = SHAPES[shape](target, params);
+      goal.labels?.forEach((p, i) => { labels[i] ??= [...p]; });
+      marked = undefined;
+      settling = true;
+      wake();
+    },
+    // which word or muscle a box belongs to
+    info: (i) => (i < 0 ? undefined : goal.info?.(i)),
+    // light up every box of one word or muscle, or none
+    mark(what) {
+      if (what === marked) return;
+      if (marked !== undefined) unlit.forEach(([o, colour]) => { target[o] = colour; });
+      unlit = [];
+      marked = what;
+      for (let i = 0; what !== undefined && i < COUNT; i++) {
+        const o = i * F + 9;
+        if (goal.info(i) === what) { unlit.push([o, target[o]]); target[o] = goal.lit ?? CREAM; }
+      }
       settling = true;
       wake();
     },

@@ -17,8 +17,12 @@ Has two themes, and remembers which one you picked. Light is an ink drawing on p
 Each project comes with something to try:
 
 - **AGNIYA:** real Paillier encryption in your browser, with a toy 256-bit key. Four encrypted numbers are added without decrypting them.
-- **Cedar:** a slider adds rules and doubles the number of combinations each time. Point at a block to read one combination, and see which rules decide the most outcomes.
-- **WidViz:** a slider condenses 1,024 frames into 16. This one only illustrates the idea.
+- **Avanguard:** type a message and see what is sealed or blocked before the AI reads it. Uses the project's own patterns.
+- **Campus Lost & Found:** say what you remember about a lost bottle. The project's own score decides whether it matches.
+- **Cadence:** log gym sets on a figure made of blocks and see which muscles you missed.
+- **Emotion Analyzer:** take words out of a sentence and see the answer change. These are saved results from the trained models.
+
+Two team projects, Cedar and WidViz, are listed below them.
 
 ## How it works
 

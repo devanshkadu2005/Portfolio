@@ -36,7 +36,7 @@ export default function useAgniya() {
     shape,
     intro,
     // one label per column: a handle you drag, or the sealed number the server gets
-    handles: values.map((v, i) => ({ value: v, sealed: server ? result?.ciphers[i] : null })),
+    handles: values.map((v, i) => (server ? { label: `${result?.ciphers[i]}…`, kind: 'sealed' } : { value: v })),
     setValue: (i, v) => setValues((old) => old.map((x, k) => (k === i ? clamp(v) : x))),
     dock: (
       <>

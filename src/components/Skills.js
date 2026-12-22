@@ -3,14 +3,14 @@ import React from 'react';
 // The second value is the project on this page that uses the skill.
 const GROUPS = [
   ['Languages & Fundamentals', [
-    ['C / C++'], ['Python', 'agniya'], ['JavaScript / TypeScript', 'agniya'], ['Kotlin'], ['SQL'],
+    ['C / C++'], ['Python', 'agniya'], ['JavaScript / TypeScript', 'agniya'], ['Kotlin', 'cadence'], ['SQL', 'lostfound'],
     ['Data Structures & Algorithms'], ['Complexity Analysis'],
   ]],
   ['Systems & Security', [
     ['Homomorphic Encryption', 'agniya'], ['Paillier Cryptosystem', 'agniya'], ['Operating Systems'], ['Linux & Docker'],
   ]],
   ['Engineering & Frameworks', [
-    ['React / Next.js', 'agniya'], ['Node.js / Express'], ['Flask / FastAPI', 'agniya'], ['PostgreSQL / Supabase'], ['Google Cloud APIs'],
+    ['React / Next.js', 'lostfound'], ['Node.js / Express'], ['Flask / FastAPI', 'avanguard'], ['Jetpack Compose', 'cadence'], ['scikit-learn / XGBoost', 'emotion'], ['PostgreSQL / Supabase', 'lostfound'], ['Google Cloud APIs'],
   ]],
 ];
 
