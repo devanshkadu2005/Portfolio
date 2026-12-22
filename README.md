@@ -4,6 +4,8 @@ My personal website: experience, projects, skills, contact links and resume on o
 
 [Live site](https://portfolio-rho-self-82.vercel.app)
 
+https://github.com/user-attachments/assets/246fa9fe-cde4-4a79-9bd1-96a431618d61
+
 ![Home page of the portfolio](docs/home.jpg)
 
 ## What it does
