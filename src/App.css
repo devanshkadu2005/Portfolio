@@ -211,6 +211,7 @@ h2 {
 .dock-slide { flex: 1 1 230px; display: grid; gap: 8px; }
 .dock-note { max-width: 68ch; font-size: 15px; line-height: 1.45; }
 .dock div[role='status'] { min-height: 66px; } /* so the buttons above don't move */
+.two-lines { min-height: 2.9em; }
 .dock-fine { max-width: 74ch; font-size: 13px; line-height: 1.4; color: var(--soft); }
 .readout { display: flex; align-items: baseline; gap: 10px; color: var(--soft); font-size: 15px; }
 .readout strong, .readout output { font-size: 34px; font-weight: 750; line-height: 1; letter-spacing: -.03em; color: var(--door-ink); font-variant-numeric: tabular-nums; }
@@ -247,7 +248,9 @@ h2 {
 .plain:disabled { opacity: .4; cursor: default; }
 .meter { position: relative; flex: 1 1 200px; display: flex; height: 14px; margin-bottom: 8px; border-radius: 999px; background: rgba(239, 228, 210, .12); }
 .meter i { background: var(--blue); transition: width .4s var(--out); }
-.meter i:first-child { border-radius: 999px 0 0 999px; background: #7685b3; }
+.meter i:first-child { border-radius: 999px 0 0 999px; }
+.meter i:nth-child(2) { background: #9bb6ff; }
+.meter i:nth-child(3) { background: #7685b3; }
 .meter b { position: absolute; top: -5px; bottom: -5px; width: 3px; border-radius: 2px; background: var(--door-ink); }
 
 .legend { display: flex; gap: 20px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }

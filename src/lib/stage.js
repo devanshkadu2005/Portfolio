@@ -479,7 +479,7 @@ export function createStage(canvas, { reduced, onLabels, onHover, onGrab }) {
   canvas.addEventListener('pointerleave', leave);
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = performance.now(); wake(); });
+  const io = new IntersectionObserver((seen) => { visible = seen[seen.length - 1].isIntersecting; last = performance.now(); wake(); });
   io.observe(canvas);
 
   return {

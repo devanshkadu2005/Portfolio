@@ -29,7 +29,8 @@ const Stage = ({ demos, id }) => {
     let gone = false;
     let started = false;
     const el = canvas.current;
-    const io = new IntersectionObserver(([e]) => {
+    const io = new IntersectionObserver((seen) => {
+      const e = seen[seen.length - 1]; // several can arrive at once, and only the latest is true
       if (!e.isIntersecting) { // far away: let the scene go, since phones only allow a few at once
         if (started) setRound((n) => n + 1);
         return;

@@ -136,7 +136,7 @@ export function createBrush(hero, figure, { reduced }) {
   hero.addEventListener('pointerdown', onMove);
   hero.addEventListener('pointerleave', onLeave);
   hero.addEventListener('pointercancel', onLeave);
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake(); });
+  const io = new IntersectionObserver((seen) => { visible = seen[seen.length - 1].isIntersecting; if (visible) wake(); });
   io.observe(hero);
 
   return {
