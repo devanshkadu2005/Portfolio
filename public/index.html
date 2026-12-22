@@ -30,12 +30,16 @@
     <meta property="twitter:description" content="Portfolio of Devansh Kadu, a Software Engineer specializing in production-grade full-stack applications, systems programming, and applied cryptography.">
     <meta property="twitter:image" content="https://portfolio-rho-self-82.vercel.app/assets/preview.jpg">
     
-    <!-- Fonts and Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+    <!-- Set the theme before first paint -->
+    <meta name="theme-color" content="#efe4d2">
+    <script>
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+      })();
+    </script>
+
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
     {
@@ -44,10 +48,6 @@
       "name": "Devansh Kadu",
       "url": "https://portfolio-rho-self-82.vercel.app",
       "jobTitle": "Software Engineer",
-      "worksFor": {
-        "@type": "Organization",
-        "name": "KraftX Works"
-      },
       "alumniOf": {
         "@type": "CollegeOrUniversity",
         "name": "Vishwakarma Institute of Technology"
