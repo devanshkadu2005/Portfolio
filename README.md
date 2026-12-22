@@ -10,7 +10,13 @@ My personal website: experience, projects, skills, contact links and resume on o
 
 Shows my internship experience and selected projects, with links to their code.
 Lists my skills and how to contact me, and links to my resume as a PDF.
-Has a dark and a light theme, and remembers which one you picked.
+Has two themes, and remembers which one you picked. Light is an ink drawing on paper; dark is the photo it was drawn from. Moving the cursor over the first screen tears one open to show the other.
+
+Each project comes with something to try:
+
+- **AGNIYA:** real Paillier encryption in your browser, with a toy 256-bit key. Four encrypted numbers are added without decrypting them.
+- **Cedar:** a slider adds rules and doubles the number of combinations each time. Point at a block to read one combination, and see which rules decide the most outcomes.
+- **WidViz:** a slider condenses 1,024 frames into 16. This one only illustrates the idea.
 
 ## How it works
 
@@ -19,6 +25,7 @@ flowchart LR
     G[GitHub main branch] -->|push| V[Vercel builds the site]
     V -->|static files| B[Browser]
     B --> A[App.js]
+    S -->|when Projects is near| T[3D stage, three.js]
     A --> S[Header, Hero, Experience, Projects, Skills, Contact]
     A <-->|theme choice| L[localStorage]
 ```
@@ -28,6 +35,8 @@ flowchart LR
 3. `src/App.js` puts the page together from one component per section.
 4. The text for each section lives in its component, for example `src/components/Projects.js`.
 5. The theme button switches the colours and saves the choice in the browser.
+6. `src/lib/brush.js` builds the torn shape and uses it as a clip-path on the hidden theme's copy of the first screen.
+7. `src/lib/stage.js` draws 1,024 boxes that rearrange for each project. It loads only when you scroll near the projects, and the text and demos work without it.
 
 ## Tech stack
 
@@ -35,7 +44,7 @@ flowchart LR
 |---|---|
 | React 18 | Splits the page into one small component per section |
 | Create React App | Provides the dev server and build with no setup |
-| AOS | Fades sections in as you scroll |
+| three.js | Draws the 3D project shapes |
 | Plain CSS | One page does not need a CSS framework; variables handle the two themes |
 | Vercel | Free hosting that redeploys on every push |
 
@@ -58,4 +67,4 @@ I built and maintain this site myself.
 
 ## Credits
 
-Icons from Font Awesome. Fonts (Inter and Space Grotesk) from Google Fonts.
+Font: Archivo, bundled through Fontsource.
