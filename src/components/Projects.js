@@ -53,7 +53,7 @@ const PROJECTS = [
     description: (
       <>
         <p>Checks every message before the AI sees it, and every reply before the user does. It removes emails, phone numbers and card numbers, and blocks attempts to override the AI. <strong>If a check can’t run, the message is blocked.</strong></p>
-        <p>A second AI judges what the fixed patterns miss. When it catches a new attack, the pattern waits for an admin to approve it. A dashboard shows admins each check on each message.</p>
+        <p>A second AI judges what the fixed patterns miss. When it catches a new attack, the pattern waits for an admin to approve it. A dashboard shows admins each check on each message. We were a team of four, and I wrote the code.</p>
       </>
     ),
     tech: ['Python', 'FastAPI', 'React', 'PostgreSQL', 'Llama 3.1'],
