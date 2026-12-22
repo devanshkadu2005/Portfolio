@@ -35,7 +35,7 @@ const World = React.forwardRef(({ name, overlay, figureRef, onLoad }, ref) => {
       </div>
       <div className="hero-about">
         <p>
-          I am a Computer Science engineer (Data Science) based in Pune, specializing in <strong>production-grade web platforms</strong>, <strong>AI-powered applications</strong>, and <strong>high-performance backend systems</strong>. From architecting interactive UIs to engineering complex Rust CLI tools and encrypted-query systems, I build robust software that solves real-world problems.
+          I am a Computer Science engineer (Data Science) based in Pune, specializing in <strong>production-grade web platforms</strong>, <strong>AI-powered applications</strong>, and <strong>high-performance backend systems</strong>. From architecting interactive UIs to building Android apps and encrypted-query systems, I build robust software that solves real-world problems.
         </p>
         <div className="hero-cta">
           <a href="#projects" className="btn solid">See projects</a>

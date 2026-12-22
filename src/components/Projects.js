@@ -26,13 +26,13 @@ const PROJECTS = [
     id: 'cedar',
     question: 'Ten access rules. Which ones decide?',
     title: 'AWS Cedar',
-    role: 'IAM Policy Engine: Rust CLI & Game-Theoretic Testing Tool',
+    role: 'Access Policy Analyzer: Design, Testing and Documentation',
     date: 'Dec 2025 – Mar 2026',
     github: 'https://github.com/devanshkadu2005/cedar.git',
     description: (
       <>
-        <p>Automated combination testing across 2ⁿ policy permutations using game-theoretic algorithms (Banzhaf metrics) to isolate decision-critical access controls.</p>
-        <p>Built an interactive mutation engine using Rust traits for real-time policy edits. Optimized execution to process <strong>1,024 policy permutations in 0.25 seconds</strong> with a minimal 14MB memory footprint.</p>
+        <p>A Rust command-line tool made by a team of three. It tests every combination of a set of access rules and scores how often each rule changes the decision (the Banzhaf index).</p>
+        <p>It gets through <strong>1,024 combinations in under half a second</strong>, using about 14 MB of memory. I worked on design, testing and documentation.</p>
       </>
     ),
     tech: ['Rust', 'AWS Cedar', 'serde_json', 'clap'],
@@ -41,16 +41,16 @@ const PROJECTS = [
     id: 'widviz',
     question: 'What if a long lecture came down to its key moments?',
     title: 'WidViz',
-    role: 'AI-Powered YouTube Video Summarizer',
+    role: 'YouTube Video Summarizer: Frontend and UI',
     date: 'Dec 2024 – Mar 2025',
     github: 'https://github.com/Sub-Group-11/widviz.git',
     description: (
       <>
-        <p>Architected a locally hosted desktop application that consolidates fragmented study workflows into a single offline platform, eliminating reliance on cloud tools.</p>
-        <p>Developed complex video processing pipelines to auto-summarize content and generate interactive quizzes.</p>
+        <p>A desktop app made by a team of three. It summarizes YouTube videos and writes quizzes, with AI models running on the user’s own computer.</p>
+        <p>I built the frontend, where students also keep notes and track daily goals.</p>
       </>
     ),
-    tech: ['Python', 'Flask', 'SQL', 'JavaScript'],
+    tech: ['Electron', 'JavaScript', 'HTML', 'CSS'],
   },
 ];
 
