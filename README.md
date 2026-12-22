@@ -19,10 +19,13 @@ Each project comes with something to try:
 - **Encrypted Drive:** search made-up files on your device or on the server, and see what the server learns from it.
 - **AGNIYA:** real Paillier encryption in your browser, with a toy 256-bit key. Four encrypted numbers are added without decrypting them.
 - **Avanguard:** type a message and see what is sealed or blocked before the AI reads it. Uses the project's own patterns.
-- **Cadence:** log gym sets on a figure made of blocks and see which muscles you missed.
+- **MediKiosk:** write a prescription line and see it become a pill for each day and time. Uses the project's own reading rules.
+- **Pune Pocket:** pick stops, move curfew, and see the latest time you can leave. Uses the project's own planner.
 - **Campus Lost & Found:** say what you remember about a lost bottle. The project's own score decides whether it matches.
+- **Cadence:** log gym sets on a figure made of blocks and see which muscles you missed.
 - **Emotion Analyzer:** take words out of a sentence and see the answer change. These are saved results from the trained models.
 - **Cedar:** a slider adds rules and doubles the number of combinations each time. Point at a block to read one combination, and see which rules decide the most outcomes.
+- **PromptLens:** type a prompt and see which words are vague or wasted, and its score. Uses the project's own rules.
 - **WidViz:** a slider condenses 1,024 frames into 16. This one only illustrates the idea.
 
 ## How it works

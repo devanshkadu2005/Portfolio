@@ -76,9 +76,11 @@ function message(a, { tokens, blocked }) {
       const th = noise(i, 3) * Math.PI * 2;
       set(a, i, Math.cos(th) * reach, -1.25 + noise(i, 4) * Math.max(0.1, 0.9 - reach * 0.3), Math.sin(th) * reach * 0.6, noise(i, 5) * 6, noise(i, 6) * 6, noise(i, 7) * 6, s, s, s, noise(i, 8) > 0.86 ? CREAM : DIM);
     } else {
-      const deep = sealedWord ? 0.085 : 0.045;
+      const { mark } = tokens[k]; // PromptLens: words to fix stand out, words to cut sink back
+      const big = sealedWord || mark === 'fix';
+      const deep = big ? 0.085 : 0.045;
       const z = (layer - (layers - 1) / 2) * deep;
-      set(a, i, (c - (Math.max(...ends) - 1) / 2) * step, ((lines - 1) / 2 - l) * 0.6, z, 0, 0, 0, step * (sealedWord ? 1.01 : 0.92), sealedWord ? 0.46 : 0.26, deep, sealedWord ? BLUE : CREAM);
+      set(a, i, (c - (Math.max(...ends) - 1) / 2) * step, ((lines - 1) / 2 - l) * 0.6, z - (mark === 'cut' ? 0.25 : 0), 0, 0, 0, step * (big ? 1.01 : 0.92), big ? 0.46 : mark === 'cut' ? 0.16 : 0.26, deep, big ? BLUE : mark === 'cut' ? DIM : CREAM);
     }
   }
   const wide = Math.max(...ends);
@@ -300,8 +302,80 @@ function drive(a, { files, word, found, onServer, entries, hits }) {
   return { w: 7, h: 4.5, front: true, lit: HALF, labels: [[-1.75, 1.72, 0], [1.75, 1.72, 0]], info: (i) => keys[i] };
 }
 
+// MediKiosk: one capsule per dose, a column per day. Days the paper doesn't mention stay grey.
+function pills(a, { day, cols, days, mode }) { // days: null when the paper doesn't say
+  const PILL = 18; // 6 slices of 3 turned boxes, so it looks round
+  const w = Math.min(0.98, 5.4 / cols);
+  const keys = [];
+  const rows = day.length;
+  const y = (row) => 1.05 - row * (1.9 / (rows - 1));
+  const x = (c) => (c - (cols - 1) / 2) * w + 0.45;
+  for (let i = 0; i < COUNT; i++) {
+    const slot = Math.floor(i / PILL);
+    const k = i % PILL;
+    const row = Math.floor(slot / cols);
+    const c = slot % cols;
+    const dose = mode === 'one' ? slot === 0 : row < rows && Boolean(day[row]) && mode !== 'empty' && (!days || c < days);
+    if (mode !== 'one' && row >= rows) { set(a, i, 0, -0.85, 0, 0, 0, 0, 0, 0, 0, DIM); continue; }
+    if (!dose) { // an empty slot is a small flat tile
+      const s = k === 0 && mode !== 'one' && mode !== 'stopped' ? Math.min(0.2, w * 0.4) : 0;
+      set(a, i, mode === 'one' ? 0.45 : x(c), mode === 'one' ? 0.1 : y(row), 0, 0, 0, 0, s, s, 0.03 * (s ? 1 : 0), DIM);
+      continue;
+    }
+    const slice = Math.floor(k / 3);
+    const len = mode === 'one' ? 2.2 : w * 0.86;
+    const fat = len * 0.36 * (slice === 0 || slice === 5 ? 0.7 : 1);
+    const along = ((slice - 2.5) / 6) * len;
+    const turn = (k % 3) * (Math.PI / 6);
+    const sure = mode === 'one' || days || c === 0;
+    const colour = mode === 'stopped' ? DIM : !sure ? DIM : slice < 3 ? BLUE : CREAM;
+    if (mode === 'stopped') { // fallen over in a heap
+      const tilt = noise(slot, 3) * 6;
+      const px = (x(c) - 0.45) * 0.6 + (noise(slot, 1) - 0.5) * 0.7;
+      const py = -0.7 + noise(slot, 2) * 0.55;
+      set(a, i, px + Math.cos(tilt) * along, py + Math.sin(tilt) * along, (noise(slot, 4) - 0.5) * 1.2, turn, 0, tilt, (len / 6) * 0.98, fat, fat, colour);
+    } else {
+      set(a, i, (mode === 'one' ? 0.45 : x(c)) + along, mode === 'one' ? 0.1 : y(row), 0, turn, 0, 0, (len / 6) * 0.98, fat, fat, colour);
+    }
+    keys[i] = `${row}-${c}`;
+  }
+  const left = x(0) - w / 2 - 0.6;
+  return { w: 7, h: 3.9, front: true, info: (i) => (mode === 'stopped' ? undefined : keys[i]), labels: mode === 'one' || mode === 'stopped' ? [] : day.map((_, row) => [left, y(row) - 0.12, 0]) };
+}
+
+// Pune Pocket: the evening from 18:00 to midnight, 5 minutes per slice, with curfew as a wall.
+function evening(a, { plan, curfew, start }) {
+  const SLICES = 72;
+  const EACH = 14;
+  const wide = 6.6 / SLICES;
+  const keys = [];
+  const x = (minute) => ((minute - start) / 5 - SLICES / 2) * wide;
+  const wall = Math.round((curfew - start) / 5);
+  for (let i = 0; i < COUNT; i++) {
+    const s = Math.floor(i / EACH);
+    const k = i % EACH;
+    const at = start + s * 5 + 2.5;
+    const px = x(at);
+    if (s >= SLICES) { set(a, i, 0, -1.2, 0, 0, 0, 0, 0, 0, 0, DIM); continue; }
+    const here = plan ? plan.stops.findIndex((p) => at >= p.arrive && at < p.leave) : -1;
+    const moving = plan && here < 0 && at < plan.home;
+    if (s === wall) {
+      set(a, i, px, -1.2 + (k + 0.5) * 0.19, 0, 0, 0, 0, wide * 0.95, 0.175, 0.62, CREAM);
+      keys[i] = 'wall';
+      continue;
+    }
+    const tall = here >= 0 ? 7 : moving ? 2 : s < wall ? 1 : 0;
+    const level = Math.floor(k / 2);
+    if (level >= tall) { set(a, i, px, -1.2, 0, 0, 0, 0, 0, 0, 0, DIM); continue; }
+    set(a, i, px, -1.2 + (level + 0.5) * 0.16, ((k % 2) - 0.5) * 0.24, 0, 0, 0, wide * 0.9, 0.145, 0.22, here >= 0 ? (here % 2 ? HALF : BLUE) : moving ? STONE : DIM);
+    if (here >= 0) keys[i] = String(here); else if (moving) keys[i] = 'trip';
+  }
+  const labels = (plan?.stops ?? []).map((p, n) => [x((p.arrive + p.leave) / 2), 0.12 + (n % 2) * 0.56, 0]);
+  return { w: 7, h: 3.9, front: true, info: (i) => keys[i], labels: [...labels, [x(curfew + 2.5), 1.58, 0]] };
+}
+
 const NEAR = [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6]];
-const SHAPES = { sealed, columns, message, bottles, body, bars, lattice, reel, drive };
+const SHAPES = { sealed, columns, message, bottles, body, bars, lattice, reel, drive, pills, evening };
 
 export function createStage(canvas, { reduced, onLabels, onHover, onGrab }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });

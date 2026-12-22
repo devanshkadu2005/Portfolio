@@ -10,6 +10,9 @@ import useCadence from './demos/cadence';
 import useEmotion from './demos/emotion';
 import useCedar from './demos/cedar';
 import useWidviz from './demos/widviz';
+import useMediKiosk from './demos/medikiosk';
+import usePunePocket from './demos/punepocket';
+import usePromptLens from './demos/promptlens';
 
 // strongest first
 const PROJECTS = [
@@ -59,6 +62,54 @@ const PROJECTS = [
     tech: ['Python', 'FastAPI', 'React', 'PostgreSQL', 'Llama 3.1'],
   },
   {
+    id: 'medikiosk',
+    question: 'Can a machine read a prescription safely?',
+    title: 'MediKiosk',
+    role: 'Clinic Check-in by Voice or Touch',
+    date: 'Sep 2026 – Dec 2026',
+    github: 'https://github.com/devanshkadu2005/medikiosk',
+    live: 'https://medikiosk-bice.vercel.app',
+    description: (
+      <>
+        <p>A clinic kiosk our team built for Smart India Hackathon 2026. A patient describes the problem by voice or touch in one of six languages, and the doctor gets it in a queue.</p>
+        <p>My part was reading prescriptions and lab reports, voice and translation for Indian languages, and the summary the doctor sees. <strong>When the paper doesn’t say something, the record says so instead of guessing.</strong> It is a prototype, for made-up patients only.</p>
+      </>
+    ),
+    tech: ['React', 'Flask', 'MongoDB', 'Gemini', 'Bhashini'],
+  },
+  {
+    id: 'punepocket',
+    question: 'When do you have to leave to make curfew?',
+    title: 'Pune Pocket',
+    role: 'Group Outings for Hostel Students',
+    date: 'Dec 2026',
+    github: 'https://github.com/devanshkadu2005/Pune-Pocket',
+    live: 'https://pune-pocket-web.onrender.com',
+    description: (
+      <>
+        <p>A group picks a place together, gets a plan that ends before curfew, and splits the bill afterwards. <strong>Budgets stay private</strong>: the group only sees a range, and only once three people have answered.</p>
+        <p>The planner checks every order of up to four stops against the budget, opening hours and curfew. It is live but still being tested: fares and travel times are estimates, and the app labels them that way.</p>
+      </>
+    ),
+    tech: ['React', 'TypeScript', 'FastAPI', 'Supabase', 'Leaflet'],
+  },
+  {
+    id: 'lostfound',
+    question: 'Is this the bottle you lost?',
+    title: 'Campus Lost & Found',
+    role: 'Matching Lost Items With Found Ones',
+    date: 'May 2026 – Dec 2026',
+    github: 'https://github.com/devanshkadu2005/Lost_And_Found',
+    live: 'https://lost-and-found-two-inky.vercel.app',
+    description: (
+      <>
+        <p>Students report what they lost or found, and the site tells both people about likely matches. The owner claims an item with proof in a private chat, and the finder or an admin approves it.</p>
+        <p>All <strong>12 database tables are locked with Row Level Security</strong>, so the public key in the browser can’t change them. Forms are checked again on the server.</p>
+      </>
+    ),
+    tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Supabase'],
+  },
+  {
     id: 'cadence',
     question: 'Which muscles did you skip?',
     title: 'Cadence',
@@ -72,21 +123,6 @@ const PROJECTS = [
       </>
     ),
     tech: ['Kotlin', 'Jetpack Compose', 'Room', 'WorkManager'],
-  },
-  {
-    id: 'lostfound',
-    question: 'Is this the bottle you lost?',
-    title: 'Campus Lost & Found',
-    role: 'Matching Lost Items With Found Ones',
-    date: 'May 2026 – Dec 2026',
-    github: 'https://github.com/devanshkadu2005/Lost_And_Found',
-    description: (
-      <>
-        <p>Students report what they lost or found, and the site tells both people about likely matches. The owner claims an item with proof in a private chat, and the finder or an admin approves it.</p>
-        <p>All <strong>12 database tables are locked with Row Level Security</strong>, so the public key in the browser can’t change them. Forms are checked again on the server.</p>
-      </>
-    ),
-    tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Supabase'],
   },
   {
     id: 'emotion',
@@ -119,6 +155,21 @@ const PROJECTS = [
     tech: ['Rust', 'AWS Cedar', 'serde_json', 'clap'],
   },
   {
+    id: 'promptlens',
+    question: 'Which words are wasting your prompt?',
+    title: 'PromptLens',
+    role: 'Spell-Check for AI Prompts',
+    date: 'Nov 2026 – Dec 2026',
+    github: 'https://github.com/devanshkadu2005/PE-CP-Sem-5-2026',
+    description: (
+      <>
+        <p>Marks weak spots in a prompt as you type and explains every point of its score. It runs on <strong>18 plain rules with no AI</strong>, so the same prompt always gets the same answer.</p>
+        <p>A small AI model on your own computer can then answer the old and new versions, and the app counts which one kept to your limits. I built it for a university course.</p>
+      </>
+    ),
+    tech: ['Python', 'JavaScript', 'Ollama', 'pytest'],
+  },
+  {
     id: 'widviz',
     question: 'What if a long lecture came down to its key moments?',
     title: 'WidViz',
@@ -136,7 +187,7 @@ const PROJECTS = [
 ];
 
 const Projects = () => {
-  const demos = { drive: useDrive(), agniya: useAgniya(), avanguard: useAvanguard(), lostfound: useLostFound(), cadence: useCadence(), emotion: useEmotion(), cedar: useCedar(), widviz: useWidviz() };
+  const demos = { drive: useDrive(), agniya: useAgniya(), avanguard: useAvanguard(), lostfound: useLostFound(), cadence: useCadence(), emotion: useEmotion(), cedar: useCedar(), widviz: useWidviz(), medikiosk: useMediKiosk(), punepocket: usePunePocket(), promptlens: usePromptLens() };
   const wide = useMedia('(min-width: 940px) and (min-height: 520px)');
   const [active, setActive] = useState(PROJECTS[0].id);
   const articles = useRef({});
@@ -170,7 +221,7 @@ const Projects = () => {
       <div className="bench">
         <div className="wrap bench-grid">
           <div>
-            {PROJECTS.map(({ id, question, title, role, date, github, description, tech }) => (
+            {PROJECTS.map(({ id, question, title, role, date, github, live, description, tech }) => (
               <article key={id} id={`project-${id}`} data-id={id} className="project" ref={(el) => { articles.current[id] = el; }}>
                 <h3>{question}</h3>
                 <p className="project-name"><strong>{title}</strong> {role}</p>
@@ -178,7 +229,10 @@ const Projects = () => {
                 {!wide && <Stage demos={{ [id]: demos[id] }} id={id} />}
                 <div className="project-desc">{description}</div>
                 <p className="soft project-tech">{tech.join(', ')}</p>
-                <a href={github} {...external} className="btn" aria-label={`View the ${title} repository`}>View repository</a>
+                <div className="project-links">
+                  {live && <a href={live} {...external} className="btn" aria-label={`Visit the live ${title} site`}>Visit live site</a>}
+                  <a href={github} {...external} className="btn" aria-label={`View the ${title} repository`}>View repository</a>
+                </div>
               </article>
             ))}
           </div>

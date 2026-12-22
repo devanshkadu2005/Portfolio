@@ -182,6 +182,7 @@ h2 {
 .project-name { font-size: 1.12rem; line-height: 1.35; }
 .project-name strong { color: var(--blue); font-weight: 700; }
 .project-desc { display: grid; gap: .9em; margin-block: 20px; font-size: 16px; }
+.project-links { display: flex; flex-wrap: wrap; gap: 10px; }
 .project-tech { padding-bottom: 18px; font-size: 15px; }
 
 .stage { position: sticky; top: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; height: 100svh; padding-block: 76px 26px; }
@@ -197,6 +198,7 @@ h2 {
 .knob.sealed { padding: 0; background: none; color: var(--soft); font: 500 15px ui-monospace, monospace; cursor: default; pointer-events: none; }
 .knob.tag { min-height: 0; padding: 5px 13px; font-size: 15px; pointer-events: none; }
 .knob.seal { min-height: 0; padding: 0; margin-top: .62em; background: none; color: #10131f; font-size: clamp(12px, 1.25vw, 17px); pointer-events: none; }
+.knob.side { min-height: 0; padding: 0; background: none; color: var(--soft); font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; }
 .knob.bar { display: grid; gap: 0; justify-items: center; min-height: 0; padding: 0 0 4px; background: none; color: var(--door-ink); font-size: 17px; line-height: 1.15; pointer-events: none; }
 .knob.bar span { color: var(--soft); font-size: 13px; font-weight: 600; }
 .knob.top, .knob.top span { color: var(--blue); }
@@ -320,6 +322,8 @@ h2 {
   .hero-about { margin-top: 18px; font-size: 16px; }
 }
 @media (max-width: 720px) {
+  .knob.tag { padding: 3px 10px; font-size: 13px; }
+  .knob.side { font-size: 13px; }
   .job, .skill-row { grid-template-columns: 1fr; }
   .skill-row h3 { padding-top: 0; color: var(--soft); }
 }
