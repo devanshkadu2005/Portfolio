@@ -195,8 +195,55 @@ function bars(a, { values, top }) {
   return { w: 6.5, h: 4.5, front: true, labels: values.map((v, c) => [x(c), FLOOR + tall(v) + 0.2, 0]) };
 }
 
+// Cedar: box i is combination i. Each extra rule doubles the block along one axis.
+const AXIS = [[0, 3, 6, 9], [1, 4, 7], [2, 5, 8]];
+function lattice(a, { decisions }) {
+  const total = decisions.length;
+  const n = Math.log2(total);
+  const pitch = 0.36;
+  const size = AXIS.map((bits) => 2 ** bits.filter((b) => b < n).length);
+  for (let i = 0; i < COUNT; i++) {
+    const m = i % total; // hidden boxes wait inside the one they split from
+    const p = AXIS.map((bits, axis) => {
+      let at = 0;
+      bits.forEach((b, k) => { if (b < n && m & (1 << b)) at += 1 << k; });
+      return (at - (size[axis] - 1) / 2) * pitch;
+    });
+    const s = i < total ? 0.265 : 0;
+    set(a, i, p[0], p[1], p[2], 0, 0, 0, s, s, s, decisions[m] ? BLUE : DIM);
+  }
+  const w = Math.hypot(size[0], size[2]) * pitch;
+  return { w: Math.max(2, w * 1.12), h: Math.max(1.6, size[1] * pitch * 1.3 + size[0] * pitch * 0.22), info: (i) => (i < total ? i : undefined) };
+}
+
+// WidViz: a long reel of frames that folds down to a 4 x 4 storyboard.
+const PAGE = [[0, 0.2, 0.92, 0.07], [-0.27, -0.09, 0.38, 0.34], [0.22, 0.02, 0.46, 0.05], [0.22, -0.1, 0.46, 0.05], [0.14, -0.22, 0.3, 0.05]]; // x, y, width, height
+function reel(a, { t, kept }) {
+  const e = t * t * (3 - 2 * t);
+  for (let i = 0; i < COUNT; i++) {
+    const th = (i / 128) * Math.PI * 2;
+    const x = Math.cos(th) * 3;
+    const z = Math.sin(th) * 3;
+    const y = (i / 128 - 4) * 0.36;
+    if (i % 64 === 0) {
+      const k = i / 64;
+      const mix = (from, to) => from + (to - from) * e;
+      set(a, i, mix(x, ((k % 4) - 1.5) * 1.3), mix(y, (1.5 - Math.floor(k / 4)) * 0.8), mix(z, 0), 0, mix(Math.PI / 2 - th, k % 2 ? -Math.PI : 0), 0, mix(0.13, 1.16), mix(0.24, 0.66), 0.03, BLUE);
+    } else if (i % 64 <= PAGE.length) { // a few frames become the heading, picture and lines on each page
+      const k = Math.floor(i / 64);
+      const [px, py, pw, ph] = PAGE[(i % 64) - 1];
+      const mix = (from, to) => from + (to - from) * e;
+      set(a, i, mix(x, ((k % 4) - 1.5) * 1.3 + px * (k % 3 === 1 ? -1 : 1)), mix(y, (1.5 - Math.floor(k / 4)) * 0.8 + py), mix(z, 0.03), 0, mix(Math.PI / 2 - th, 0), 0, mix(0.13, pw), mix(0.24, ph), 0.03, t > 0.5 ? DIM : CREAM);
+    } else {
+      const s = 16 + noise(i, 1) * (COUNT - 16) < kept ? 1 : 0;
+      set(a, i, x, y, z, 0, Math.PI / 2 - th, 0, 0.13 * s, 0.24 * s, 0.03 * s, noise(i, 2) > 0.35 ? CREAM : DIM);
+    }
+  }
+  return { w: 7.4 - e * 1.6, h: 4.3 - e * 0.5, front: t > 0.3 };
+}
+
 const NEAR = [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6]];
-const SHAPES = { sealed, columns, message, bottles, body, bars };
+const SHAPES = { sealed, columns, message, bottles, body, bars, lattice, reel };
 
 export function createStage(canvas, { reduced, onLabels, onHover, onGrab }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });

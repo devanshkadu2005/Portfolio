@@ -21,8 +21,8 @@ Each project comes with something to try:
 - **Campus Lost & Found:** say what you remember about a lost bottle. The project's own score decides whether it matches.
 - **Cadence:** log gym sets on a figure made of blocks and see which muscles you missed.
 - **Emotion Analyzer:** take words out of a sentence and see the answer change. These are saved results from the trained models.
-
-Two team projects, Cedar and WidViz, are listed below them.
+- **Cedar:** a slider adds rules and doubles the number of combinations each time. Point at a block to read one combination, and see which rules decide the most outcomes.
+- **WidViz:** a slider condenses 1,024 frames into 16. This one only illustrates the idea.
 
 ## How it works
 

@@ -7,6 +7,8 @@ import useAvanguard from './demos/avanguard';
 import useLostFound from './demos/lostfound';
 import useCadence from './demos/cadence';
 import useEmotion from './demos/emotion';
+import useCedar from './demos/cedar';
+import useWidviz from './demos/widviz';
 
 const PROJECTS = [
   {
@@ -84,25 +86,40 @@ const PROJECTS = [
     ),
     tech: ['Python', 'scikit-learn', 'XGBoost', 'FastAPI', 'LIME'],
   },
-];
-
-const TEAM = [
   {
-    title: 'AWS Cedar Policy Analyzer',
+    id: 'cedar',
+    question: 'Ten access rules. Which ones decide?',
+    title: 'AWS Cedar',
+    role: 'Access Policy Analyzer: Design, Testing and Documentation',
     date: 'Dec 2025 – Mar 2026',
-    text: 'A Rust command-line tool that tests every combination of a set of access rules and shows which ones decide. I worked on design, testing and documentation, in a team of three.',
-    github: 'https://github.com/devanshkadu2005/cedar',
+    github: 'https://github.com/devanshkadu2005/cedar.git',
+    description: (
+      <>
+        <p>A Rust command-line tool made by a team of three. It tests every combination of a set of access rules and scores how often each rule changes the decision (the Banzhaf index).</p>
+        <p>It gets through <strong>1,024 combinations in under half a second</strong>, using about 14&nbsp;MB of memory. I worked on design, testing and documentation.</p>
+      </>
+    ),
+    tech: ['Rust', 'AWS Cedar', 'serde_json', 'clap'],
   },
   {
+    id: 'widviz',
+    question: 'What if a long lecture came down to its key moments?',
     title: 'WidViz',
+    role: 'YouTube Video Summarizer: Frontend and UI',
     date: 'Dec 2024 – Mar 2025',
-    text: 'A desktop app that summarizes YouTube videos and writes quizzes, with AI models running on the user’s own computer. I built the frontend, in a team of three.',
-    github: 'https://github.com/Sub-Group-11/widviz',
+    github: 'https://github.com/Sub-Group-11/widviz.git',
+    description: (
+      <>
+        <p>A desktop app made by a team of three. It summarizes YouTube videos and writes quizzes, with AI models running on the user’s own computer.</p>
+        <p>I built the frontend, where students also keep notes and track daily goals.</p>
+      </>
+    ),
+    tech: ['Electron', 'JavaScript', 'HTML', 'CSS'],
   },
 ];
 
 const Projects = () => {
-  const demos = { agniya: useAgniya(), avanguard: useAvanguard(), lostfound: useLostFound(), cadence: useCadence(), emotion: useEmotion() };
+  const demos = { agniya: useAgniya(), avanguard: useAvanguard(), lostfound: useLostFound(), cadence: useCadence(), emotion: useEmotion(), cedar: useCedar(), widviz: useWidviz() };
   const wide = useMedia('(min-width: 940px) and (min-height: 520px)');
   const [active, setActive] = useState('agniya');
   const articles = useRef({});
@@ -149,16 +166,6 @@ const Projects = () => {
             ))}
           </div>
           {wide && <div><Stage demos={demos} id={active} /></div>}
-        </div>
-        <div className="wrap team">
-          <h3>Team projects</h3>
-          {TEAM.map(({ title, date, text, github }) => (
-            <article key={title}>
-              <h4><a href={github} {...external}>{title}</a></h4>
-              <p className="soft">{date}</p>
-              <p>{text}</p>
-            </article>
-          ))}
         </div>
       </div>
     </section>
