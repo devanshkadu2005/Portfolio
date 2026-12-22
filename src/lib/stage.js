@@ -242,8 +242,66 @@ function reel(a, { t, kept }) {
   return { w: 7.4 - e * 1.6, h: 4.3 - e * 0.5, front: t > 0.3 };
 }
 
+// Encrypted Drive: your files on the left, the same files as the server holds them on the right.
+// Searching on the server also puts a sealed entry there for every word, and the search lights some of them up.
+function drive(a, { files, word, found, onServer, entries, hits }) {
+  const HALF_COUNT = COUNT / 2;
+  const PAGE_BOXES = Math.floor(HALF_COUNT / files.length);
+  const keys = [];
+  const cell = (k) => [(k % 3) - 1, 1.5 - Math.floor(k / 3)];
+  const hide = (i, x, y) => set(a, i, x, y, 0, 0, 0, 0, 0, 0, 0, DIM);
+  for (let i = 0; i < HALF_COUNT; i++) { // a page per file, a bar per word
+    const f = Math.floor(i / PAGE_BOXES);
+    const k = i % PAGE_BOXES;
+    if (f >= files.length) { hide(i, -1.75, 0); continue; }
+    const [cx, cy] = cell(f);
+    const x = -1.75 + cx * 0.98;
+    const y = cy * 0.88 - 0.1;
+    const hit = found.includes(f);
+    const z = hit ? 0.3 : 0;
+    if (k === 0) { set(a, i, x, y, z, 0, 0, 0, 0.86, 0.76, 0.05, hit ? BLUE : STONE); keys[i] = `f${f}`; continue; }
+    let row = 0;
+    let at = 0;
+    const spots = files[f].map((w) => {
+      const len = Math.min(0.7, w.length * 0.045);
+      if (at && at + len > 0.72) { row += 1; at = 0; }
+      const spot = [at + len / 2 - 0.36, 0.26 - row * 0.13, len];
+      at += len + 0.05;
+      return spot;
+    });
+    const spot = spots[k - 1];
+    if (!spot) { hide(i, x, y); continue; }
+    set(a, i, x + spot[0], y + spot[1], z + 0.045, 0, 0, 0, spot[2], 0.065, 0.04, hit && files[f][k - 1] === word ? CREAM : DIM);
+    keys[i] = `f${f}`;
+  }
+  const BLOCK = 27; // 3 x 3 x 3 boxes per sealed file, all the same size
+  const squeeze = onServer ? 0.56 : 1;
+  for (let j = 0; j < HALF_COUNT; j++) {
+    const i = HALF_COUNT + j;
+    const f = Math.floor(j / BLOCK);
+    if (f < files.length) {
+      const k = j % BLOCK;
+      const [cx, cy] = cell(f);
+      const s = 0.19 * (onServer ? 0.72 : 1);
+      set(a, i, 1.75 + cx * 0.98 + ((k % 3) - 1) * s, (cy * 0.88 - 0.1) * squeeze + (onServer ? 0.72 : 0) + ((Math.floor(k / 3) % 3) - 1) * s, (Math.floor(k / 9) - 1) * s, 0, 0, 0, s * 0.93, s * 0.93, s * 0.93, DIM);
+      keys[i] = `b${f}`;
+    } else {
+      const e = j - files.length * BLOCK;
+      const PER_ROW = 13;
+      const x = 1.75 + ((e % PER_ROW) - (PER_ROW - 1) / 2) * 0.22;
+      const y = -0.72 - Math.floor(e / PER_ROW) * 0.22;
+      if (!onServer || e >= entries) { hide(i, e < entries ? x : 1.75, e < entries ? y : 0); continue; }
+      const lit = hits.includes(e);
+      const s = lit ? 0.21 : 0.15;
+      set(a, i, x, y, lit ? 0.25 : 0, 0, 0, 0, s, s, s, lit ? CREAM : STONE);
+      keys[i] = `e${e}`;
+    }
+  }
+  return { w: 7, h: 4.5, front: true, lit: HALF, labels: [[-1.75, 1.72, 0], [1.75, 1.72, 0]], info: (i) => keys[i] };
+}
+
 const NEAR = [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6]];
-const SHAPES = { sealed, columns, message, bottles, body, bars, lattice, reel };
+const SHAPES = { sealed, columns, message, bottles, body, bars, lattice, reel, drive };
 
 export function createStage(canvas, { reduced, onLabels, onHover, onGrab }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -463,6 +521,7 @@ export function createStage(canvas, { reduced, onLabels, onHover, onGrab }) {
       material.dispose();
       mesh.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
     },
   };
 }

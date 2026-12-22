@@ -7,7 +7,7 @@
 <style>
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { width: 210mm; padding: 11.5mm 15mm 10mm; font: 9.6pt/1.36 "Liberation Sans", Arial, sans-serif; color: #1a1a1a; }
+  body { width: 210mm; padding: 10mm 15mm 8mm; font: 9.5pt/1.32 "Liberation Sans", Arial, sans-serif; color: #1a1a1a; }
   a { color: inherit; text-decoration: none; }
   h1 { font-size: 23pt; line-height: 1.1; letter-spacing: -.3pt; }
   .contact { margin-top: 3pt; font-size: 9pt; color: #333; }
@@ -21,7 +21,7 @@
   .tech { font-size: 9pt; color: #444; }
   ul { margin: 1.5pt 0 0 11pt; }
   li { margin-top: 1pt; }
-  article + article { margin-top: 6pt; }
+  article + article { margin-top: 5pt; }
   .skills p { margin-top: 1.5pt; }
 </style>
 </head>
@@ -44,12 +44,20 @@
 
 <h2>Projects</h2>
 <article>
+  <div class="row"><h3><a href="https://github.com/devanshkadu2005/encrypted-drive">Encrypted Drive</a> <span>- File storage the server can't read (solo)</span></h3><p class="date">Dec 2026</p></div>
+  <p class="tech">Rust, Tauri, SQLite, OPAQUE, XChaCha20-Poly1305</p>
+  <ul>
+    <li>Built encrypted storage, search and sharing as a Windows app, an Android app and a command line.</li>
+    <li>Attacked my own design: 12 planted emails exposed <b>all 500 test searches</b> of a simple server index. A stronger published method hid only past searches, so search runs on the user's device by default.</li>
+  </ul>
+</article>
+<article>
   <div class="row"><h3><a href="https://github.com/devanshkadu2005/agniya">AGNIYA</a> <span>- Database queries on encrypted data (team of 2)</span></h3><p class="date">Aug 2025 - Nov 2026</p></div>
   <p class="tech">Python, Flask, Next.js, TypeScript, Paillier-2048</p>
   <ul>
     <li>Runs SUM, AVG, MEDIAN and GROUP BY on encrypted columns. By default, the keys never leave the browser.</li>
     <li>Adds up <b>1,000,000 encrypted values in 123 ms</b> with an exact result, on a 4-core laptop.</li>
-    <li>Audited our first version, found a cache that broke the encryption, and replaced it. Made the slowest encryption step <b>16x faster</b> (11.0 ms to 0.69 ms) without weakening security.</li>
+    <li>Replaced a cache that broke the encryption, and made the slowest encryption step <b>16x faster</b> (11.0 ms to 0.69 ms).</li>
     <li>Covered the Python and browser code with 300+ automated tests, run by GitHub Actions.</li>
   </ul>
 </article>
@@ -63,27 +71,25 @@
   </ul>
 </article>
 <article>
-  <div class="row"><h3><a href="https://github.com/devanshkadu2005/Lost_And_Found">Campus Lost &amp; Found</a> <span>- Web app (solo)</span></h3><p class="date">May 2026 - Dec 2026</p></div>
-  <p class="tech">Next.js, TypeScript, PostgreSQL, Prisma, Supabase, Tailwind CSS</p>
-  <ul>
-    <li>Students report lost items, get notified of likely matches, and claim items with proof in a private chat.</li>
-    <li>Built the matcher, which scores open reports on category, shared words, date and location.</li>
-    <li>Locked down all 12 database tables with Row Level Security and checked form input on the server.</li>
-  </ul>
-</article>
-<article>
   <div class="row"><h3><a href="https://github.com/devanshkadu2005/Cadence">Cadence</a> <span>- Android app (solo)</span></h3><p class="date">Aug 2026 - Dec 2026</p></div>
   <p class="tech">Kotlin, Jetpack Compose, Room, WorkManager, Google Drive API</p>
   <ul>
-    <li>Tracks meals, gym sets and spending fully offline, with no account needed.</li>
-    <li>Backs up nightly to the user's own Google Drive, with no server to run. A failed restore changes nothing.</li>
+    <li>Tracks meals, gym sets and spending offline, and backs up nightly to the user's own Google Drive with no server.</li>
+  </ul>
+</article>
+<article>
+  <div class="row"><h3><a href="https://github.com/devanshkadu2005/Lost_And_Found">Campus Lost &amp; Found</a> <span>- Web app (solo)</span></h3><p class="date">May 2026 - Dec 2026</p></div>
+  <p class="tech">Next.js, TypeScript, PostgreSQL, Prisma, Supabase, Tailwind CSS</p>
+  <ul>
+    <li>Matches lost items with found ones, tells both students, and lets the owner claim with proof in a private chat.</li>
+    <li>Locked down all 12 database tables with Row Level Security and checked form input on the server.</li>
   </ul>
 </article>
 <article>
   <div class="row"><h3><a href="https://github.com/devanshkadu2005/Sentiment">Emotion Analyzer</a> <span>- Machine learning web app (solo)</span></h3><p class="date">Apr 2026 - Dec 2026</p></div>
   <p class="tech">Python, scikit-learn, XGBoost, FastAPI, LIME</p>
   <ul>
-    <li>Sorts text into six emotions with <b>65.1% accuracy</b> on 5,427 unseen comments (always guessing the most common one gets 37.9%), and shows which words led to the answer.</li>
+    <li>Sorts text into six emotions with <b>65.1% accuracy</b> on 5,427 unseen comments, against 37.9% for the best guess.</li>
   </ul>
 </article>
 <article>
@@ -101,7 +107,7 @@
 
 <h2>Skills</h2>
 <div class="skills">
-  <p><b>Languages:</b> Python, TypeScript, JavaScript, Kotlin, SQL, C, C++</p>
+  <p><b>Languages:</b> Python, Rust, TypeScript, JavaScript, Kotlin, SQL, C, C++</p>
   <p><b>Frameworks:</b> React, Next.js, Node.js, Flask, FastAPI, Jetpack Compose, Tailwind CSS, scikit-learn, XGBoost, Pandas</p>
   <p><b>Data and tools:</b> PostgreSQL, MySQL, Supabase, Firebase, Prisma, Git, GitHub Actions, Docker, Linux, Google Cloud</p>
 </div>

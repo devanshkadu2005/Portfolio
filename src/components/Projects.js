@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { external, prefersReduced } from '../lib/env';
 import useMedia from '../lib/useMedia';
 import Stage from './Stage';
+import useDrive from './demos/drive';
 import useAgniya from './demos/agniya';
 import useAvanguard from './demos/avanguard';
 import useLostFound from './demos/lostfound';
@@ -10,7 +11,23 @@ import useEmotion from './demos/emotion';
 import useCedar from './demos/cedar';
 import useWidviz from './demos/widviz';
 
+// strongest first
 const PROJECTS = [
+  {
+    id: 'drive',
+    question: 'What does your cloud drive know about you?',
+    title: 'Encrypted Drive',
+    role: 'File Storage the Server Can’t Read',
+    date: 'Dec 2026',
+    github: 'https://github.com/devanshkadu2005/encrypted-drive',
+    description: (
+      <>
+        <p>Store, search and share files on a server that never gets their contents, your searches or your password. There is a Windows app, an Android app and a command line. It is student work and hasn’t been audited.</p>
+        <p>I also attacked it. With simple search on the server, 12 planted emails gave away all 500 test searches. A stronger method from a 2018 paper protected past searches but not new ones, so <strong>search runs on your device by default</strong>.</p>
+      </>
+    ),
+    tech: ['Rust', 'Tauri', 'SQLite', 'OPAQUE', 'XChaCha20'],
+  },
   {
     id: 'agniya',
     question: 'Can a server add up numbers it can’t read?',
@@ -42,21 +59,6 @@ const PROJECTS = [
     tech: ['Python', 'FastAPI', 'React', 'PostgreSQL', 'Llama 3.1'],
   },
   {
-    id: 'lostfound',
-    question: 'Is this the bottle you lost?',
-    title: 'Campus Lost & Found',
-    role: 'Matching Lost Items With Found Ones',
-    date: 'May 2026 – Dec 2026',
-    github: 'https://github.com/devanshkadu2005/Lost_And_Found',
-    description: (
-      <>
-        <p>Students report what they lost or found, and the site tells both people about likely matches. The owner claims an item with proof in a private chat, and the finder or an admin approves it.</p>
-        <p>All <strong>12 database tables are locked with Row Level Security</strong>, so the public key in the browser can’t change them. Forms are checked again on the server.</p>
-      </>
-    ),
-    tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Supabase'],
-  },
-  {
     id: 'cadence',
     question: 'Which muscles did you skip?',
     title: 'Cadence',
@@ -70,6 +72,21 @@ const PROJECTS = [
       </>
     ),
     tech: ['Kotlin', 'Jetpack Compose', 'Room', 'WorkManager'],
+  },
+  {
+    id: 'lostfound',
+    question: 'Is this the bottle you lost?',
+    title: 'Campus Lost & Found',
+    role: 'Matching Lost Items With Found Ones',
+    date: 'May 2026 – Dec 2026',
+    github: 'https://github.com/devanshkadu2005/Lost_And_Found',
+    description: (
+      <>
+        <p>Students report what they lost or found, and the site tells both people about likely matches. The owner claims an item with proof in a private chat, and the finder or an admin approves it.</p>
+        <p>All <strong>12 database tables are locked with Row Level Security</strong>, so the public key in the browser can’t change them. Forms are checked again on the server.</p>
+      </>
+    ),
+    tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Supabase'],
   },
   {
     id: 'emotion',
@@ -119,9 +136,9 @@ const PROJECTS = [
 ];
 
 const Projects = () => {
-  const demos = { agniya: useAgniya(), avanguard: useAvanguard(), lostfound: useLostFound(), cadence: useCadence(), emotion: useEmotion(), cedar: useCedar(), widviz: useWidviz() };
+  const demos = { drive: useDrive(), agniya: useAgniya(), avanguard: useAvanguard(), lostfound: useLostFound(), cadence: useCadence(), emotion: useEmotion(), cedar: useCedar(), widviz: useWidviz() };
   const wide = useMedia('(min-width: 940px) and (min-height: 520px)');
-  const [active, setActive] = useState('agniya');
+  const [active, setActive] = useState(PROJECTS[0].id);
   const articles = useRef({});
   const intros = useRef({});
   intros.current = Object.fromEntries(Object.entries(demos).map(([id, d]) => [id, d.intro]));

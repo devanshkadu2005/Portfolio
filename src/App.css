@@ -210,6 +210,7 @@ h2 {
 .dock-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 32px; }
 .dock-slide { flex: 1 1 230px; display: grid; gap: 8px; }
 .dock-note { max-width: 68ch; font-size: 15px; line-height: 1.45; }
+.dock div[role='status'] { min-height: 66px; } /* so the buttons above don't move */
 .dock-fine { max-width: 74ch; font-size: 13px; line-height: 1.4; color: var(--soft); }
 .readout { display: flex; align-items: baseline; gap: 10px; color: var(--soft); font-size: 15px; }
 .readout strong, .readout output { font-size: 34px; font-weight: 750; line-height: 1; letter-spacing: -.03em; color: var(--door-ink); font-variant-numeric: tabular-nums; }

@@ -3,7 +3,7 @@ import React from 'react';
 // The second value is the project on this page that uses the skill.
 const GROUPS = [
   ['Languages & Fundamentals', [
-    ['C / C++'], ['Python', 'agniya'], ['JavaScript / TypeScript', 'agniya'], ['Kotlin', 'cadence'], ['SQL', 'lostfound'],
+    ['C / C++'], ['Python', 'agniya'], ['JavaScript / TypeScript', 'agniya'], ['Rust', 'drive'], ['Kotlin', 'cadence'], ['SQL', 'lostfound'],
     ['Data Structures & Algorithms'], ['Complexity Analysis'],
   ]],
   ['Systems & Security', [

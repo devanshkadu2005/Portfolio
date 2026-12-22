@@ -10,6 +10,7 @@ const movable = (demo) => demo.handles?.[0]?.value !== undefined;
 const Stage = ({ demos, id }) => {
   const [flat, setFlat] = useState(false); // no WebGL: the controls still work
   const [tip, setTip] = useState(null);
+  const [round, setRound] = useState(0); // a new canvas each time the scene comes back
   const canvas = useRef(null);
   const stage = useRef(null);
   const knobs = useRef([]);
@@ -26,10 +27,15 @@ const Stage = ({ demos, id }) => {
 
   useEffect(() => {
     let gone = false;
+    let started = false;
     const el = canvas.current;
     const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
+      if (!e.isIntersecting) { // far away: let the scene go, since phones only allow a few at once
+        if (started) setRound((n) => n + 1);
+        return;
+      }
+      if (started) return;
+      started = true;
       import('../lib/stage').then(({ createStage }) => {
         if (gone) return;
         stage.current = createStage(el, {
@@ -64,7 +70,7 @@ const Stage = ({ demos, id }) => {
       stage.current?.destroy();
       stage.current = null;
     };
-  }, []);
+  }, [round]);
 
   useEffect(() => { setTip(null); stage.current?.show(...demo.shape); }, [demo.shape]);
 
@@ -81,7 +87,7 @@ const Stage = ({ demos, id }) => {
   return (
     <div className={`stage${flat ? ' flat' : ''}`}>
       <div className="stage-view">
-        <canvas ref={canvas} aria-hidden="true" />
+        <canvas key={round} ref={canvas} aria-hidden="true" />
         {demo.handles?.map(({ value, label, kind = 'tag' }, i) => ( // a number to drag, or a label that only follows
           <div key={i} className={`knob${label ? ` ${kind}` : ''}`} ref={(el) => { knobs.current[i] = el; }}
             {...(label ? {} : {
