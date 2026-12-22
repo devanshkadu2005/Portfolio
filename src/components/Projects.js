@@ -37,7 +37,7 @@ const PROJECTS = [
     github: 'https://github.com/devanshkadu2005/agniya.git',
     description: (
       <>
-        <p>Co-developed a Python library, Flask API and Next.js dashboard that run <strong>SUM, AVG, COUNT, MEDIAN and GROUP BY queries on Paillier-2048 encrypted data</strong>. By default the keys stay in the browser, which checks every answer the server returns.</p>
+        <p>Our team of four built a Python library, Flask API and Next.js dashboard that run <strong>SUM, AVG, COUNT, MEDIAN and GROUP BY queries on Paillier-2048 encrypted data</strong>. By default the keys stay in the browser, which checks every answer the server returns.</p>
         <p>On a 4-core laptop, the library encrypts 1,000,000 values in about 6 seconds and sums them in about 123 ms, with exact results. Range filters use order-preserving tags, which reveal the order of the values.</p>
       </>
     ),
